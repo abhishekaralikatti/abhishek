@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>UNIT::ABHISHEK // PHP-DEV-BOT v2.4</title>
+
+<!-- Bootstrap 5 -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+<!-- Bootstrap Icons -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+<!-- Retro Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet"/>
+
+<style>
+:root {
+  --bg:       #030804;
+  --bg2:      #050f07;
+  --panel:    #061009;
+  --border:   #1a4d1e;
+  --amber:    #ffb000;
+  --green:    #39ff7a;
+  --dim:      #1a6b2a;
+  --red:      #ff3c3c;
+  --cyan:     #00ffe7;
+  --text:     #c8ffce;
+  --muted:    #4a8f52;
+  --scanline: rgba(0,255,100,.03);
+}
+
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+::selection{background:var(--green);color:#000}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#000}
+::-webkit-scrollbar-thumb{background:var(--dim)}
+
+/* ── CURSOR ── */
+*{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Crect x='8' y='0' width='4' height='20' fill='%2339ff7a'/%3E%3Crect x='0' y='8' width='20' height='4' fill='%2339ff7a'/%3E%3C/svg%3E") 10 10, crosshair}
+
+/* ── BODY ── */
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Share Tech Mono',monospace;
+  font-size:.9rem;
+  overflow-x:hidden;
+}
+
+/* ── CRT OVERLAY ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    var(--scanline) 0px,
+    var(--scanline) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events:none;
+  z-index:9998;
+}
+/* Vignette */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background:radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,.7) 100%);
+  pointer-events:none;
+  z-index:9997;
+}
+
+/* ── CIRCUIT BACKGROUND ── */
+.circuit-bg{
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(57,255,122,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(57,255,122,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ── PANEL FRAME ── */
+.panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  position:relative;
+  padding:1.5rem;
+}
+.panel::before,.panel::after{
+  content:'';position:absolute;
+  width:12px;height:12px;
+  border-color:var(--green);border-style:solid;
+}
+.panel::before{top:-1px;left:-1px;border-width:2px 0 0 2px}
+.panel::after {bottom:-1px;right:-1px;border-width:0 2px 2px 0}
+.panel-inner::before,.panel-inner::after{
+  content:'';position:absolute;
+  width:12px;height:12px;
+  border-color:var(--green);border-style:solid;
+}
+.panel-inner::before{top:-1px;right:-1px;border-width:2px 2px 0 0}
+.panel-inner::after {bottom:-1px;left:-1px;border-width:0 0 2px 2px}
+.panel-inner{position:relative}
+
+.panel-header{
+  font-family:'Orbitron',monospace;
+  font-size:.65rem;
+  letter-spacing:3px;
+  color:var(--muted);
+  text-transform:uppercase;
+  border-bottom:1px solid var(--border);
+  padding-bottom:.6rem;
+  margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:.6rem;
+}
+.panel-header .dot{
+  width:8px;height:8px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 8px var(--green);
+  animation:blink-dot 2s ease infinite;
+}
+@keyframes blink-dot{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ── NAVBAR ── */
+.navbar{
+  background:rgba(3,8,4,.95)!important;
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(4px);
+  font-family:'Orbitron',monospace;
+  font-size:.65rem;
+  letter-spacing:2px;
+  padding:.6rem 0;
+}
+.navbar-brand{
+  font-family:'Orbitron',monospace;
+  font-weight:900;
+  font-size:.85rem;
+  color:var(--green)!important;
+  letter-spacing:3px;
+  text-shadow:0 0 16px rgba(57,255,122,.8);
+}
+.nav-link{
+  color:var(--muted)!important;
+  letter-spacing:2px;
+  font-size:.6rem;
+  padding:.3rem .7rem!important;
+  transition:color .15s;
+  position:relative;
+}
+.nav-link::after{
+  content:'';position:absolute;bottom:0;left:.7rem;right:.7rem;
+  height:1px;background:var(--green);
+  transform:scaleX(0);transition:transform .2s;
+}
+.nav-link:hover{color:var(--green)!important}
+.nav-link:hover::after{transform:scaleX(1)}
+
+/* ── GLITCH ── */
+.glitch{
+  position:relative;
+  color:var(--green);
+  text-shadow:0 0 20px rgba(57,255,122,.6);
+}
+.glitch::before,.glitch::after{
+  content:attr(data-text);
+  position:absolute;top:0;left:0;width:100%;
+}
+.glitch::before{
+  color:var(--red);
+  clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%);
+  animation:glitch1 3s infinite;
+  transform:translateX(-2px);
+}
+.glitch::after{
+  color:var(--cyan);
+  clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%);
+  animation:glitch2 3s infinite;
+  transform:translateX(2px);
+}
+@keyframes glitch1{
+  0%,90%,100%{transform:translateX(-2px);clip-path:polygon(0 20%,100% 20%,100% 40%,0 40%)}
+  92%{transform:translateX(4px);clip-path:polygon(0 15%,100% 15%,100% 35%,0 35%)}
+  94%{transform:translateX(-4px)}
+  96%{transform:translateX(2px);clip-path:polygon(0 25%,100% 25%,100% 45%,0 45%)}
+}
+@keyframes glitch2{
+  0%,90%,100%{transform:translateX(2px);clip-path:polygon(0 60%,100% 60%,100% 80%,0 80%)}
+  92%{transform:translateX(-4px);clip-path:polygon(0 55%,100% 55%,100% 75%,0 75%)}
+  94%{transform:translateX(4px)}
+  96%{transform:translateX(-2px);clip-path:polygon(0 65%,100% 65%,100% 85%,0 85%)}
+}
+
+/* ── HERO ── */
+#hero{
+  min-height:100vh;
+  display:flex;align-items:center;
+  position:relative;
+  padding-top:70px;
+}
+.hero-title{
+  font-family:'VT323',monospace;
+  font-size:clamp(3.5rem,8vw,7rem);
+  line-height:1;
+  letter-spacing:4px;
+}
+.hero-sub{
+  font-family:'Orbitron',monospace;
+  font-size:.7rem;
+  letter-spacing:4px;
+  color:var(--amber);
+  text-shadow:0 0 12px rgba(255,176,0,.6);
+}
+
+/* ROBOT FACE */
+.robot-face{
+  font-family:'VT323',monospace;
+  font-size:1rem;
+  line-height:1.4;
+  color:var(--green);
+  text-shadow:0 0 8px rgba(57,255,122,.5);
+  white-space:pre;
+  display:inline-block;
+  border:1px solid var(--border);
+  padding:1.5rem 2rem;
+  background:var(--panel);
+  position:relative;
+}
+.robot-face::before{
+  content:'[ UNIT_AVATAR.EXE ]';
+  position:absolute;top:-10px;left:50%;transform:translateX(-50%);
+  font-size:.65rem;font-family:'Orbitron',monospace;
+  letter-spacing:2px;color:var(--amber);
+  background:var(--bg);padding:0 .5rem;
+  white-space:nowrap;
+}
+
+/* TYPING CURSOR */
+.cursor{
+  display:inline-block;width:10px;height:1em;
+  background:var(--green);
+  animation:cursor-blink .8s step-end infinite;
+  vertical-align:text-bottom;
+}
+@keyframes cursor-blink{0%,100%{opacity:1}50%{opacity:0}}
+
+/* STATUS BAR */
+.status-bar{
+  font-family:'Orbitron',monospace;
+  font-size:.6rem;
+  letter-spacing:2px;
+  border:1px solid var(--border);
+  padding:.4rem 1rem;
+  color:var(--muted);
+  display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center;
+}
+.status-bar .ok{color:var(--green);text-shadow:0 0 8px rgba(57,255,122,.5)}
+.status-bar .warn{color:var(--amber)}
+
+/* PROGRESS BAR */
+.retro-progress{
+  height:6px;background:var(--panel);border:1px solid var(--border);border-radius:0;overflow:hidden;margin-bottom:.3rem;
+}
+.retro-progress-bar{
+  height:100%;background:linear-gradient(90deg,var(--dim),var(--green));
+  box-shadow:0 0 8px var(--green);
+  animation:progress-glow 2s ease infinite alternate;
+}
+@keyframes progress-glow{
+  from{box-shadow:0 0 4px var(--green)}
+  to  {box-shadow:0 0 14px var(--green),0 0 24px rgba(57,255,122,.3)}
+}
+
+/* SECTION HEADING */
+.sec-tag{
+  font-family:'Orbitron',monospace;
+  font-size:.6rem;
+  letter-spacing:4px;
+  color:var(--amber);
+  text-shadow:0 0 10px rgba(255,176,0,.5);
+  text-transform:uppercase;
+  display:flex;align-items:center;gap:.6rem;
+  margin-bottom:.5rem;
+}
+.sec-tag::before{content:'// '}
+.sec-tag::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent)}
+.sec-title{
+  font-family:'VT323',monospace;
+  font-size:clamp(2rem,5vw,3.5rem);
+  letter-spacing:3px;
+  color:var(--green);
+  text-shadow:0 0 20px rgba(57,255,122,.4);
+  line-height:1.1;
+}
+
+/* SKILL TAG */
+.skill-chip{
+  display:inline-flex;align-items:center;gap:.4rem;
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--text);
+  font-family:'Share Tech Mono',monospace;
+  font-size:.8rem;
+  padding:.35rem .8rem;
+  transition:all .15s;
+  position:relative;
+  overflow:hidden;
+}
+.skill-chip::before{
+  content:'';position:absolute;inset:0;
+  background:var(--green);
+  transform:translateX(-101%);transition:transform .2s;
+  z-index:0;
+}
+.skill-chip:hover::before{transform:translateX(0)}
+.skill-chip:hover{color:#000;border-color:var(--green);}
+.skill-chip span{position:relative;z-index:1}
+.skill-lvl{
+  font-size:.65rem;font-family:'Orbitron',monospace;
+  color:var(--amber);position:relative;z-index:1;
+}
+
+/* TIMELINE */
+.tl{border-left:1px solid var(--border);padding-left:1.5rem;position:relative;}
+.tl-dot{
+  position:absolute;left:-7px;top:4px;
+  width:13px;height:13px;
+  background:var(--bg);border:2px solid var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+.tl-item{position:relative;padding-bottom:2.5rem}
+.tl-item:last-child{padding-bottom:0}
+
+/* PROJECT CARD */
+.proj-card{
+  border:1px solid var(--border);
+  background:var(--panel);
+  padding:1.5rem;
+  height:100%;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .2s,transform .2s;
+}
+.proj-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  transform:translateX(-100%);transition:transform .4s;
+}
+.proj-card:hover::before{transform:translateX(0)}
+.proj-card:hover{border-color:var(--green);transform:translateY(-4px);}
+.proj-id{
+  font-family:'Orbitron',monospace;font-size:.6rem;
+  letter-spacing:3px;color:var(--amber);margin-bottom:.8rem;
+}
+.proj-link{
+  font-size:.75rem;color:var(--green);text-decoration:none;
+  font-family:'Orbitron',monospace;letter-spacing:1px;
+  transition:text-shadow .2s;
+}
+.proj-link:hover{text-shadow:0 0 12px var(--green);color:var(--green)}
+
+/* EDU CARD */
+.edu-row{
+  border:1px solid var(--border);
+  background:var(--panel);
+  padding:1.2rem 1.5rem;
+  position:relative;
+  transition:border-color .2s;
+}
+.edu-row:hover{border-color:var(--cyan)}
+.edu-year{
+  font-family:'VT323',monospace;font-size:1.8rem;
+  color:var(--amber);line-height:1;
+}
+
+/* CONTACT */
+.contact-item{
+  border:1px solid var(--border);
+  background:var(--panel);
+  padding:1rem 1.4rem;
+  display:flex;align-items:center;gap:1rem;
+  text-decoration:none;color:var(--text);
+  transition:border-color .2s,color .2s;
+  font-family:'Share Tech Mono',monospace;
+}
+.contact-item:hover{border-color:var(--green);color:var(--green)}
+.contact-item i{font-size:1.3rem;color:var(--green);min-width:1.5rem;}
+
+/* BADGE */
+.retro-badge{
+  font-family:'Orbitron',monospace;font-size:.58rem;
+  letter-spacing:1.5px;padding:.2rem .6rem;
+  border:1px solid;
+}
+.badge-intern{border-color:var(--cyan);color:var(--cyan)}
+.badge-dev{border-color:var(--green);color:var(--green);text-shadow:0 0 6px rgba(57,255,122,.5)}
+
+/* BLINKING LABEL */
+.blink{animation:blink-txt .9s step-end infinite}
+@keyframes blink-txt{0%,100%{opacity:1}50%{opacity:0}}
+
+/* BOOT OVERLAY */
+#boot-overlay{
+  position:fixed;inset:0;background:#000;z-index:99999;
+  display:flex;flex-direction:column;justify-content:center;align-items:flex-start;
+  padding:3rem;font-family:'Share Tech Mono',monospace;font-size:.85rem;color:var(--green);
+}
+#boot-text{max-width:600px}
+#boot-text p{margin:.2rem 0;opacity:0}
+#boot-text p.show{opacity:1}
+
+/* FADE UP */
+.fade-up{opacity:0;transform:translateY(24px);transition:opacity .5s ease,transform .5s ease}
+.fade-up.visible{opacity:1;transform:none}
+
+/* FOOTER */
+footer{
+  border-top:1px solid var(--border);
+  font-family:'Orbitron',monospace;font-size:.58rem;
+  letter-spacing:2px;color:var(--muted);
+  background:var(--bg2);
+}
+
+/* CORNER DECORATIONS */
+.corner-tl,.corner-tr,.corner-bl,.corner-br{
+  position:absolute;width:16px;height:16px;
+  border-color:var(--amber);border-style:solid;
+}
+.corner-tl{top:0;left:0;border-width:2px 0 0 2px}
+.corner-tr{top:0;right:0;border-width:2px 2px 0 0}
+.corner-bl{bottom:0;left:0;border-width:0 0 2px 2px}
+.corner-br{bottom:0;right:0;border-width:0 2px 2px 0}
+
+@media(max-width:768px){
+  .robot-face{font-size:.7rem;padding:1rem 1.2rem}
+  .status-bar{font-size:.52rem;gap:.8rem}
+}
+</style>
+</head>
+<body>
+<div class="circuit-bg"></div>
+
+<!-- ════ BOOT SEQUENCE ════ -->
+<div id="boot-overlay">
+  <div id="boot-text">
+    <p>BIOS v4.2.1 — ARALIKATTI SYSTEMS INC.</p>
+    <p>RAM CHECK.............. 8192MB [<span style="color:var(--green)">OK</span>]</p>
+    <p>CPU UNIT............... PHP-LARAVEL-CORE [<span style="color:var(--green)">OK</span>]</p>
+    <p>VUE3 MODULE............ LOADED [<span style="color:var(--green)">OK</span>]</p>
+    <p>AWS INTERFACE.......... CONNECTED [<span style="color:var(--green)">OK</span>]</p>
+    <p>LOADING PERSONALITY.... <span style="color:var(--amber)">ABHISHEK.EXE</span></p>
+    <p style="color:var(--green);font-family:'VT323',monospace;font-size:1.5rem">▶ BOOT SEQUENCE COMPLETE. INITIALIZING...</p>
+  </div>
+</div>
+
+<!-- ════ NAVBAR ════ -->
+<nav class="navbar navbar-expand-lg fixed-top">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="#">[AA_BOT]</a>
+    <button class="navbar-toggler border-0 p-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span style="font-family:'VT323',monospace;font-size:1.6rem;color:var(--green)">≡</span>
+    </button>
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto gap-1 align-items-lg-center">
+        <li class="nav-item"><a class="nav-link" href="#about">ABOUT</a></li>
+        <li class="nav-item"><a class="nav-link" href="#skills">SKILLS</a></li>
+        <li class="nav-item"><a class="nav-link" href="#experience">EXP</a></li>
+        <li class="nav-item"><a class="nav-link" href="#projects">PROJ</a></li>
+        <li class="nav-item"><a class="nav-link" href="#education">EDU</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">COMMS</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- ════ HERO ════ -->
+<section id="hero" style="position:relative;z-index:1">
+  <div class="container py-5">
+    <div class="row align-items-center gy-5">
+
+      <div class="col-lg-6">
+        <div style="margin-bottom:1rem">
+          <span class="hero-sub">// UNIT IDENTIFICATION PROTOCOL</span>
+        </div>
+        <h1 class="hero-title glitch" data-text="ABHISHEK">ABHISHEK</h1>
+        <h1 class="hero-title" style="color:var(--amber);text-shadow:0 0 20px rgba(255,176,0,.5);font-size:clamp(2rem,5vw,4rem)">ARALIKATTI</h1>
+        <div style="margin:1rem 0 1.5rem">
+          <span style="font-family:'Orbitron',monospace;font-size:.75rem;letter-spacing:3px;color:var(--cyan)">
+            PHP-DEVELOPER // LARAVEL-ENGINEER // VUE3-OPERATOR
+          </span>
+        </div>
+        <div class="status-bar mb-3">
+          <span><span class="ok blink">●</span> ONLINE</span>
+          <span>LOC: <span class="ok">DHARWAD-KA</span></span>
+          <span>EXP: <span class="warn">2Y+</span></span>
+          <span>STATUS: <span class="ok">OPEN TO WORK</span></span>
+        </div>
+        <div id="typewriter" style="font-size:.85rem;color:var(--muted);min-height:2rem;margin-bottom:1.5rem">
+          <span id="tw-text"></span><span class="cursor"></span>
+        </div>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="#projects" style="font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:2px;
+            background:var(--green);color:#000;padding:.6rem 1.4rem;text-decoration:none;
+            font-weight:700;transition:box-shadow .2s;display:inline-block"
+            onmouseover="this.style.boxShadow='0 0 24px rgba(57,255,122,.7)'"
+            onmouseout="this.style.boxShadow='none'">
+            ▶ VIEW_PROJECTS
+          </a>
+          <a href="#contact" style="font-family:'Orbitron',monospace;font-size:.65rem;letter-spacing:2px;
+            border:1px solid var(--border);color:var(--text);padding:.6rem 1.4rem;text-decoration:none;
+            transition:border-color .2s,color .2s;display:inline-block"
+            onmouseover="this.style.borderColor='var(--green)';this.style.color='var(--green)'"
+            onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--text)'">
+            ⌨ INITIATE_CONTACT
+          </a>
+        </div>
+      </div>
+
+      <div class="col-lg-6 text-center">
+        <!-- ASCII Robot -->
+        <div class="robot-face">
+╔══════════════════════╗
+║  ┌──────────────┐    ║
+║  │  ◉  UNIT  ◉  │    ║
+║  │   AA-2024    │    ║
+║  └──────────────┘    ║
+║   ┌──┐  ╔══╗  ┌──┐  ║
+║   │  │  ║  ║  │  │  ║
+║   └──┘  ╚══╝  └──┘  ║
+║  ╔══════════════╗    ║
+║  ║  PHP LARAVEL ║    ║
+║  ╚══════════════╝    ║
+║   ╔══╗      ╔══╗    ║
+║   ║  ╚══════╝  ║    ║
+║   ╚════════════╝    ║
+╚══════════════════════╝</div>
+        <!-- Stat panels -->
+        <div class="row g-2 mt-3">
+          <div class="col-4">
+            <div class="panel text-center py-3">
+              <div class="panel-inner">
+                <div style="font-family:'VT323',monospace;font-size:2.5rem;color:var(--green);line-height:1;text-shadow:0 0 16px rgba(57,255,122,.6)">2+</div>
+                <div style="font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:2px;color:var(--muted)">YRS_EXP</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="panel text-center py-3">
+              <div class="panel-inner">
+                <div style="font-family:'VT323',monospace;font-size:2.5rem;color:var(--amber);line-height:1;text-shadow:0 0 16px rgba(255,176,0,.6)">03</div>
+                <div style="font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:2px;color:var(--muted)">PROJECTS</div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="panel text-center py-3">
+              <div class="panel-inner">
+                <div style="font-family:'VT323',monospace;font-size:2.5rem;color:var(--cyan);line-height:1;text-shadow:0 0 16px rgba(0,255,231,.5)">10+</div>
+                <div style="font-family:'Orbitron',monospace;font-size:.5rem;letter-spacing:2px;color:var(--muted)">MODULES</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════ ABOUT ════ -->
+<section id="about" style="padding:6rem 0;position:relative;z-index:1">
+  <div class="container">
+    <div class="row gy-5 align-items-start">
+
+      <div class="col-lg-5 fade-up">
+        <div class="sec-tag">UNIT_PROFILE</div>
+        <h2 class="sec-title">ABOUT<br>THE BOT</h2>
+        <div style="border-left:2px solid var(--border);padding-left:1rem;margin-top:1.5rem">
+          <p style="color:var(--muted);margin-bottom:1rem">
+            > Designation: Full-Stack PHP Developer<br>
+            > Location: Dharwad, Karnataka [IN]<br>
+            > D.O.B: 02/09/1998<br>
+            > Lang: Kannada [PRIMARY] / English [SECONDARY]<br>
+            > Status: <span style="color:var(--green)">SEEKING NEW MISSION</span>
+          </p>
+          <p style="color:var(--muted);font-size:.85rem">
+            // Highly motivated web developer unit with hands-on
+            field experience in PHP, Laravel, Vue 3 and AWS cloud
+            integrations. Specialises in IoT data pipelines, CMS
+            platforms and responsive UI systems. Engineered from
+            a B.E. Electronics background — wired for precision.
+          </p>
+        </div>
+      </div>
+
+      <div class="col-lg-7 fade-up">
+        <div class="panel">
+          <div class="panel-inner">
+            <div class="panel-header"><span class="dot"></span>CAPABILITY_MATRIX.SYS</div>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:2px;color:var(--amber);margin-bottom:.8rem">BACKEND_CORE</div>
+                <div class="retro-progress"><div class="retro-progress-bar" style="width:90%"></div></div>
+                <div style="font-size:.72rem;color:var(--muted);margin-bottom:1rem">PHP / LARAVEL [90%]</div>
+                <div class="retro-progress"><div class="retro-progress-bar" style="width:85%;background:linear-gradient(90deg,#1a4d1e,var(--amber))"></div></div>
+                <div style="font-size:.72rem;color:var(--muted)">MYSQL [85%]</div>
+              </div>
+              <div class="col-sm-6">
+                <div style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:2px;color:var(--amber);margin-bottom:.8rem">FRONTEND_MODULE</div>
+                <div class="retro-progress"><div class="retro-progress-bar" style="width:88%"></div></div>
+                <div style="font-size:.72rem;color:var(--muted);margin-bottom:1rem">BOOTSTRAP / HTML / CSS [88%]</div>
+                <div class="retro-progress"><div class="retro-progress-bar" style="width:75%"></div></div>
+                <div style="font-size:.72rem;color:var(--muted)">VUE3 / JQUERY [75%]</div>
+              </div>
+              <div class="col-sm-6">
+                <div style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:2px;color:var(--amber);margin-bottom:.8rem">CLOUD_SYSTEMS</div>
+                <div class="retro-progress"><div class="retro-progress-bar" style="width:65%;background:linear-gradient(90deg,#1a4d1e,var(--cyan))"></div></div>
+                <div style="font-size:.72rem;color:var(--muted)">AWS SERVICES [65%]</div>
+              </div>
+              <div class="col-sm-6">
+                <div style="font-family:'Orbitron',monospace;font-size:.58rem;letter-spacing:2px;color:var(--amber);margin-bottom:.8rem">DESIGN_UNIT</div>
+                <div class="retro-progress"><div class="retro-progress-bar" style="width:55%;background:linear-gradient(90deg,#1a4d1e,var(--red))"></div></div>
+                <div style="font-size:.72rem;color:var(--muted)">FIGMA / PHOTOSHOP [55%]</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════ SKILLS ════ -->
+<section id="skills" style="padding:6rem 0;background:var(--bg2);position:relative;z-index:1">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="sec-tag" style="justify-content:center">INSTALLED_MODULES</div>
+      <h2 class="sec-title">TECH_STACK.LOG</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4 fade-up">
+        <div class="panel h-100">
+          <div class="panel-inner">
+            <div class="panel-header"><span class="dot"></span>BACKEND</div>
+            <div class="d-flex flex-wrap gap-2">
+              <div class="skill-chip"><span class="skill-lvl">[■■■■■]</span><span>PHP</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■■■]</span><span>LARAVEL</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■■□]</span><span>MYSQL</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up">
+        <div class="panel h-100">
+          <div class="panel-inner">
+            <div class="panel-header"><span class="dot" style="background:var(--cyan)"></span>FRONTEND</div>
+            <div class="d-flex flex-wrap gap-2">
+              <div class="skill-chip"><span class="skill-lvl">[■■■■■]</span><span>HTML/CSS</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■■■]</span><span>BOOTSTRAP</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■■□]</span><span>TAILWIND</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■■□]</span><span>JQUERY</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■□□]</span><span>VUE3</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4 fade-up">
+        <div class="panel h-100">
+          <div class="panel-inner">
+            <div class="panel-header"><span class="dot" style="background:var(--amber)"></span>TOOLS</div>
+            <div class="d-flex flex-wrap gap-2">
+              <div class="skill-chip"><span class="skill-lvl">[■■■□□]</span><span>AWS</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■□□]</span><span>PHOTOSHOP</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■□□□]</span><span>FIGMA</span></div>
+              <div class="skill-chip"><span class="skill-lvl">[■■■■□]</span><span>PC_BUILD</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ EXPERIENCE ════ -->
+<section id="experience" style="padding:6rem 0;position:relative;z-index:1">
+  <div class="container">
+    <div class="row gy-5">
+
+      <div class="col-lg-4 fade-up">
+        <div class="sec-tag">MISSION_LOG</div>
+        <h2 class="sec-title">WORK<br>HISTORY</h2>
+        <p style="color:var(--muted);font-size:.82rem;margin-top:1rem">
+          > 2 companies<br>> 2 years 9 months<br>> 100% mission completion rate
+        </p>
+      </div>
+
+      <div class="col-lg-8 fade-up">
+        <div class="tl">
+
+          <!-- Current -->
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="proj-card">
+              <div class="corner-tl"></div><div class="corner-tr"></div>
+              <div class="corner-bl"></div><div class="corner-br"></div>
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="proj-id">MISSION_002 // ACTIVE</div>
+                  <div style="font-family:'VT323',monospace;font-size:1.5rem;color:var(--green)">SOFTWARE DEVELOPER</div>
+                  <div style="font-size:.8rem;color:var(--muted)">Crawlers Technology · Hubballi, KA</div>
+                </div>
+                <span class="retro-badge badge-dev blink">CURRENT</span>
+              </div>
+              <div style="font-size:.72rem;color:var(--amber);font-family:'Orbitron',monospace;margin-bottom:.8rem">DEC 2023 → PRESENT</div>
+              <div style="font-size:.82rem;color:var(--muted)">
+                &gt; Designing, developing &amp; deploying full-stack web apps<br>
+                &gt; PHP Laravel + Vue3 feature development<br>
+                &gt; Logistics &amp; matrimony platform engineering
+              </div>
+            </div>
+          </div>
+
+          <!-- Developer at BESPL -->
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--amber);box-shadow:0 0 12px rgba(255,176,0,.5)"></div>
+            <div class="proj-card">
+              <div class="corner-tl"></div><div class="corner-tr"></div>
+              <div class="corner-bl"></div><div class="corner-br"></div>
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="proj-id">MISSION_001-B</div>
+                  <div style="font-family:'VT323',monospace;font-size:1.5rem;color:var(--amber)">SOFTWARE DEVELOPER</div>
+                  <div style="font-size:.8rem;color:var(--muted)">BESPL · Hubballi, KA</div>
+                </div>
+                <span class="retro-badge badge-dev">COMPLETED</span>
+              </div>
+              <div style="font-size:.72rem;color:var(--amber);font-family:'Orbitron',monospace;margin-bottom:.8rem">OCT 2022 → NOV 2023</div>
+              <div style="font-size:.82rem;color:var(--muted)">
+                &gt; IoT data dashboard — AWS cloud pipeline<br>
+                &gt; mykitchenos.com + mukundafoods.com delivery<br>
+                &gt; PHP Laravel · Bootstrap · MySQL stack
+              </div>
+            </div>
+          </div>
+
+          <!-- Intern -->
+          <div class="tl-item">
+            <div class="tl-dot" style="border-color:var(--muted);box-shadow:none"></div>
+            <div class="proj-card">
+              <div class="corner-tl"></div><div class="corner-tr"></div>
+              <div class="corner-bl"></div><div class="corner-br"></div>
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                <div>
+                  <div class="proj-id">MISSION_001-A</div>
+                  <div style="font-family:'VT323',monospace;font-size:1.5rem;color:var(--cyan)">INTERN DEVELOPER</div>
+                  <div style="font-size:.8rem;color:var(--muted)">BESPL · Hubballi, KA</div>
+                </div>
+                <span class="retro-badge badge-intern">COMPLETED</span>
+              </div>
+              <div style="font-size:.72rem;color:var(--amber);font-family:'Orbitron',monospace;margin-bottom:.8rem">MAR 2022 → SEP 2022</div>
+              <div style="font-size:.82rem;color:var(--muted)">
+                &gt; Web module design &amp; development<br>
+                &gt; PHP + MySQL hands-on training
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════ PROJECTS ════ -->
+<section id="projects" style="padding:6rem 0;background:var(--bg2);position:relative;z-index:1">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="sec-tag" style="justify-content:center">DEPLOYED_SYSTEMS</div>
+      <h2 class="sec-title">PROJECT_ARCHIVE</h2>
+    </div>
+    <div class="row g-4">
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="proj-card h-100">
+          <div class="corner-tl"></div><div class="corner-tr"></div>
+          <div class="corner-bl"></div><div class="corner-br"></div>
+          <div class="proj-id">SYS_001 // PRODUCTION</div>
+          <div style="font-size:2rem;margin-bottom:.5rem">🍳</div>
+          <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--green);margin-bottom:.5rem">MYKITCHENOS.COM</div>
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">
+            Kitchen Operating System for food-service industry. IoT device data ingestion via
+            Mukunda Foods hardware, plotted in real-time via AWS services.
+          </p>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--cyan)">PHP LARAVEL</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--cyan)">AWS</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--cyan)">IOT</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--cyan)">MYSQL</span>
+          </div>
+          <a href="https://mykitchenos.com" target="_blank" class="proj-link">[ ACCESS SYSTEM → ]</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="proj-card h-100">
+          <div class="corner-tl"></div><div class="corner-tr"></div>
+          <div class="corner-bl"></div><div class="corner-br"></div>
+          <div class="proj-id">SYS_002 // PRODUCTION</div>
+          <div style="font-size:2rem;margin-bottom:.5rem">🚚</div>
+          <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--amber);margin-bottom:.5rem">CNI EXPRESS</div>
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">
+            Safe &amp; express logistics CMS. Full delivery pipeline management from railway
+            sector origin — tracking, routing &amp; real-time status updates.
+          </p>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--amber)">PHP</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--amber)">BOOTSTRAP</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--amber)">MYSQL</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--amber)">CMS</span>
+          </div>
+          <a href="https://cniexpress.com" target="_blank" class="proj-link" style="color:var(--amber)">[ ACCESS SYSTEM → ]</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="proj-card h-100">
+          <div class="corner-tl"></div><div class="corner-tr"></div>
+          <div class="corner-bl"></div><div class="corner-br"></div>
+          <div class="proj-id">SYS_003 // PRODUCTION</div>
+          <div style="font-size:2rem;margin-bottom:.5rem">💍</div>
+          <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--cyan);margin-bottom:.5rem">SMILING COUPLES</div>
+          <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">
+            Matrimony platform for the Sindhi community. Profile management, matchmaking
+            algorithms and secure communication modules.
+          </p>
+          <div class="d-flex flex-wrap gap-1 mb-3">
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--green)">PHP LARAVEL</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--green)">BOOTSTRAP</span>
+            <span style="font-size:.65rem;border:1px solid var(--border);padding:.15rem .5rem;color:var(--green)">MYSQL</span>
+          </div>
+          <a href="https://smilingcouples.in" target="_blank" class="proj-link" style="color:var(--cyan)">[ ACCESS SYSTEM → ]</a>
+        </div>
+      </div>
+
+      <!-- Academic -->
+      <div class="col-12 fade-up">
+        <div class="proj-card">
+          <div class="corner-tl"></div><div class="corner-tr"></div>
+          <div class="corner-bl"></div><div class="corner-br"></div>
+          <div class="row align-items-center gy-3">
+            <div class="col-auto">
+              <div style="font-size:2.5rem">☀️</div>
+            </div>
+            <div class="col">
+              <div class="proj-id">ACADEMIC_PROTOTYPE // B.E. PROJECT</div>
+              <div style="font-family:'VT323',monospace;font-size:1.4rem;color:var(--green)">SMART SOLAR SOLUTIONS</div>
+              <p style="font-size:.8rem;color:var(--muted);margin:0">
+                Research &amp; development of smart methods to preserve and efficiently utilise solar power.
+                Sustainable energy management system design — combining electronics engineering roots with software thinking.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════ EDUCATION ════ -->
+<section id="education" style="padding:6rem 0;position:relative;z-index:1">
+  <div class="container">
+    <div class="text-center mb-5 fade-up">
+      <div class="sec-tag" style="justify-content:center">FIRMWARE_INSTALLS</div>
+      <h2 class="sec-title">EDUCATION_LOG</h2>
+    </div>
+    <div class="d-flex flex-column gap-3">
+
+      <div class="edu-row fade-up">
+        <div class="corner-tl"></div><div class="corner-br"></div>
+        <div class="row align-items-center gy-2">
+          <div class="col-md-1 text-center">
+            <div style="font-family:'VT323',monospace;font-size:1.5rem;color:var(--green)">01</div>
+          </div>
+          <div class="col-md-2">
+            <div class="edu-year">2018–22</div>
+          </div>
+          <div class="col-md-6">
+            <div style="font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:1px;margin-bottom:.3rem">B.E. ELECTRONICS &amp; COMMUNICATION</div>
+            <div style="font-size:.78rem;color:var(--muted)">Bapuji Institute of Engineering &amp; Technology · VTU, Belagavi · Davanagere</div>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span style="font-family:'Orbitron',monospace;font-size:.6rem;border:1px solid var(--green);color:var(--green);padding:.2rem .6rem">DEGREE_UNLOCKED</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="edu-row fade-up">
+        <div class="corner-tl"></div><div class="corner-br"></div>
+        <div class="row align-items-center gy-2">
+          <div class="col-md-1 text-center">
+            <div style="font-family:'VT323',monospace;font-size:1.5rem;color:var(--amber)">02</div>
+          </div>
+          <div class="col-md-2">
+            <div class="edu-year">2018</div>
+          </div>
+          <div class="col-md-6">
+            <div style="font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:1px;margin-bottom:.3rem">DIPLOMA — ELECTRONICS &amp; COMM.</div>
+            <div style="font-size:.78rem;color:var(--muted)">JSS's KH Kabbur Institute · DTE, Bangalore · Vidyagiri, Dharwad</div>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span style="font-family:'Orbitron',monospace;font-size:.6rem;border:1px solid var(--amber);color:var(--amber);padding:.2rem .6rem">AGG: 59%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="edu-row fade-up">
+        <div class="corner-tl"></div><div class="corner-br"></div>
+        <div class="row align-items-center gy-2">
+          <div class="col-md-1 text-center">
+            <div style="font-family:'VT323',monospace;font-size:1.5rem;color:var(--cyan)">03</div>
+          </div>
+          <div class="col-md-2">
+            <div class="edu-year">2014</div>
+          </div>
+          <div class="col-md-6">
+            <div style="font-family:'Orbitron',monospace;font-size:.7rem;letter-spacing:1px;margin-bottom:.3rem">SSLC — HIGH SCHOOL</div>
+            <div style="font-size:.78rem;color:var(--muted)">KEBoard's High School, Malamaddi · KSEEB Bangalore · Dharwad</div>
+          </div>
+          <div class="col-md-3 text-md-end">
+            <span style="font-family:'Orbitron',monospace;font-size:.6rem;border:1px solid var(--cyan);color:var(--cyan);padding:.2rem .6rem">AGG: 77%</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════ CONTACT ════ -->
+<section id="contact" style="padding:6rem 0;background:var(--bg2);position:relative;z-index:1">
+  <div class="container">
+    <div class="row gy-5 align-items-center">
+      <div class="col-lg-5 fade-up">
+        <div class="sec-tag">COMMS_ARRAY</div>
+        <h2 class="sec-title">OPEN<br>CHANNEL</h2>
+        <p style="color:var(--muted);font-size:.85rem;margin-top:1rem">
+          > Transmission protocols: EMAIL, VOICE<br>
+          > Response time: &lt; 24H<br>
+          > Encryption: STANDARD<br><br>
+          Seeking a new mission? Deploy a message and
+          Unit AA will respond at earliest availability.
+        </p>
+        <a href="mailto:abhisheksaraswati21@gmail.com"
+           style="display:inline-block;margin-top:1.5rem;font-family:'Orbitron',monospace;font-size:.65rem;
+           letter-spacing:2px;background:transparent;color:var(--green);padding:.65rem 1.4rem;
+           text-decoration:none;border:1px solid var(--green);transition:all .2s"
+           onmouseover="this.style.background='var(--green)';this.style.color='#000'"
+           onmouseout="this.style.background='transparent';this.style.color='var(--green)'">
+          ⌨ SEND_TRANSMISSION
+        </a>
+      </div>
+
+      <div class="col-lg-7 fade-up">
+        <div class="d-flex flex-column gap-3">
+          <a href="mailto:abhisheksaraswati21@gmail.com" class="contact-item">
+            <i class="bi bi-envelope-fill"></i>
+            <div>
+              <div style="font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:2px;color:var(--muted)">EMAIL_CHANNEL</div>
+              <div>abhisheksaraswati21@gmail.com</div>
+            </div>
+          </a>
+          <a href="tel:+919035901549" class="contact-item">
+            <i class="bi bi-telephone-fill"></i>
+            <div>
+              <div style="font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:2px;color:var(--muted)">VOICE_CHANNEL</div>
+              <div>+91 9035 901 549</div>
+            </div>
+          </a>
+          <div class="contact-item" style="cursor:default">
+            <i class="bi bi-geo-alt-fill"></i>
+            <div>
+              <div style="font-family:'Orbitron',monospace;font-size:.55rem;letter-spacing:2px;color:var(--muted)">BASE_COORDINATES</div>
+              <div>Gandhi Chowk, Dharwad – 580001, Karnataka [IN]</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ════ FOOTER ════ -->
+<footer class="py-4" style="position:relative;z-index:1">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+      <div style="color:var(--green);font-size:.7rem">[ AA_BOT // PHP-DEV-UNIT v2.4 ]</div>
+      <div>© 2024 ABHISHEK ARALIKATTI SYSTEMS</div>
+      <div class="d-flex align-items-center gap-1">
+        <span class="blink" style="color:var(--green);font-size:.5rem">●</span>
+        <span>ALL SYSTEMS NOMINAL</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ── BOOT SEQUENCE ──
+const bootLines = document.querySelectorAll('#boot-text p');
+let i = 0;
+function showNext(){
+  if(i < bootLines.length){
+    bootLines[i].classList.add('show');
+    i++;
+    setTimeout(showNext, i === bootLines.length ? 600 : 280);
+  } else {
+    setTimeout(()=>{
+      const ov = document.getElementById('boot-overlay');
+      ov.style.transition='opacity .6s';
+      ov.style.opacity='0';
+      setTimeout(()=>ov.remove(),600);
+    },500);
+  }
+}
+setTimeout(showNext,300);
+
+// ── TYPEWRITER ──
+const phrases = [
+  'Crafting web apps since March 2022...',
+  'Specialist: PHP / Laravel / Vue3',
+  'Cloud-connected IoT dashboards',
+  'Available for your next mission.'
+];
+let pi=0,ci=0,deleting=false;
+const tw = document.getElementById('tw-text');
+function type(){
+  const word = phrases[pi];
+  if(!deleting){
+    tw.textContent = word.slice(0,++ci);
+    if(ci===word.length){ deleting=true; setTimeout(type,1800); return; }
+  } else {
+    tw.textContent = word.slice(0,--ci);
+    if(ci===0){ deleting=false; pi=(pi+1)%phrases.length; }
+  }
+  setTimeout(type, deleting?40:60);
+}
+setTimeout(type,2200);
+
+// ── SCROLL FADE ──
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+},{threshold:.1});
+document.querySelectorAll('.fade-up').forEach(el=>obs.observe(el));
+
+// ── ACTIVE NAV ──
+const secs = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll',()=>{
+  let cur='';
+  secs.forEach(s=>{ if(window.scrollY>=s.offsetTop-90) cur=s.id; });
+  navLinks.forEach(l=>{
+    const active = l.getAttribute('href')==='#'+cur;
+    l.style.color = active ? 'var(--green)' : '';
+  });
+});
+</script>
+</body>
+</html>
